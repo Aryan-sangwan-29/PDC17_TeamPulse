@@ -8,6 +8,28 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+function initTheme() {
+  const saved = localStorage.getItem("tp_theme") || "dark";
+  document.body.classList.toggle("light-mode", saved === "light");
+}
+
+function getThemeBtnHtml() {
+  const isLight = document.body.classList.contains("light-mode");
+  return `<button class="btn btn-dark btn-sm" id="themeToggleBtn" type="button">${isLight ? "Dark Mode" : "Light Mode"}</button>`;
+}
+
+function bindThemeBtn() {
+  const btn = $("themeToggleBtn");
+  if (!btn) return;
+  btn.onclick = () => {
+    const next = !document.body.classList.contains("light-mode");
+    document.body.classList.toggle("light-mode", next);
+    localStorage.setItem("tp_theme", next ? "light" : "dark");
+    renderChrome();
+  };
+}
+
+
 function showToast(msg, isError = false) {
   const el = $('toastBanner');
   el.textContent = msg;
@@ -48,11 +70,12 @@ function renderChrome() {
       <button class="nav-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Join Team</button>
       <button class="nav-btn ${state.view === 'manager-auth' ? 'active' : ''}" data-go="manager-auth">Manager</button>
     `;
-    auth.innerHTML = `<button class="btn btn-gold-outline btn-sm" id="topMgrBtn">Manager Login →</button>`;
+    auth.innerHTML = `${getThemeBtnHtml()}<button class="btn btn-gold-outline btn-sm" id="topMgrBtn">Manager Login →</button>`;
     $('topMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
   } else if (state.session.kind === 'manager') {
     nav.innerHTML = `<button class="nav-btn active" data-go="manager-home">My Teams</button>`;
     auth.innerHTML = `
+      ${getThemeBtnHtml()}
       <span class="chip chip-gold">${esc(state.session.user.name)}</span>
       <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
     `;
@@ -60,6 +83,7 @@ function renderChrome() {
   } else {
     nav.innerHTML = `<button class="nav-btn active" data-go="team-dash">${esc(state.session.member.team_name)}</button>`;
     auth.innerHTML = `
+      ${getThemeBtnHtml()}
       <span class="chip chip-ok">${esc(state.session.member.member_name)}</span>
       <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
     `;
@@ -464,6 +488,7 @@ $('brandHomeBtn').onclick = () => {
 };
 
 async function boot() {
+  initTheme();
   const qp = getJoinParams();
   if (qp.directJoin) state.view = 'team-join';
   try {
