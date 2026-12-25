@@ -65,23 +65,26 @@ function renderChrome() {
 
   if (!state.session) {
     nav.innerHTML = `
-      <button class="rail-btn ${state.view === 'landing' ? 'active' : ''}" data-go="landing">Overview</button>
-      <button class="rail-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Login as a Team</button>
-      <button class="rail-btn ${state.view === 'manager-auth' ? 'active' : ''}" data-go="manager-auth">Manager Portal</button>
+      <button class="nav-btn ${state.view === 'landing' ? 'active' : ''}" data-go="landing">Home</button>
+      <button class="nav-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Login as a Team</button>
     `;
-    auth.innerHTML = themeBtn;
-  } else if (state.session.kind === 'manager') {
-    nav.innerHTML = `<button class="rail-btn active" data-go="manager-home">Teams Rail</button>`;
     auth.innerHTML = `
-      <span class="chip chip-accent">${esc(state.session.user.name)}</span>
+      ${themeBtn}
+      <button class="btn btn-navy btn-sm" id="topMgrBtn">Manager Login</button>
+    `;
+    $('topMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
+  } else if (state.session.kind === 'manager') {
+    nav.innerHTML = `<button class="nav-btn active" data-go="manager-home">My Teams</button>`;
+    auth.innerHTML = `
+      <span class="chip chip-mustard">${esc(state.session.user.name)} · Manager</span>
       ${themeBtn}
       <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
     `;
     $('logoutBtn').onclick = logout;
   } else {
-    nav.innerHTML = `<button class="rail-btn active" data-go="team-dash">${esc(state.session.member.team_name)}</button>`;
+    nav.innerHTML = `<button class="nav-btn active" data-go="team-dash">${esc(state.session.member.team_name)}</button>`;
     auth.innerHTML = `
-      <span class="chip chip-ok">${esc(state.session.member.member_name)}</span>
+      <span class="chip chip-ok">${esc(state.session.member.member_name)} · Member</span>
       ${themeBtn}
       <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
     `;
@@ -115,32 +118,20 @@ function renderView() {
 
   if (!state.session && state.view === 'landing') {
     root.innerHTML = `
-      <section class="split-hero">
-        <div>
-          <span class="kicker">TeamPulse · Studio Rail</span>
-          <h1>Scan QR, land on <em>Login as a Team</em>, balance every task.</h1>
-          <p class="lead">
-            Managers launch a team to get a unique code and a downloadable QR pointing straight to <code>/join</code>. Members enter their name and email to unlock their Personal Tasks alongside the Global Sheet.
-          </p>
-          <p class="lead">
-            Toggle items between <strong>Not Completed Yet</strong> and <strong>Completed</strong> to sync the whole team, and run Auto-Rebalance whenever deadlines tighten.
-          </p>
+      <section class="editorial-hero">
+        <span class="eyebrow">TeamPulse · Prera Ops Edition</span>
+        <h1>Run teams with <span>auto codes &amp; QR</span>, without losing the thread.</h1>
+        <p class="prose-copy">
+          Managers create a team to generate a unique Team Code and a downloadable QR code pointing straight to <code>/join</code>. Scanning the QR opens <strong>Login as a Team</strong> directly, where members enter their name and email to jump into their workspace.
+        </p>
+        <p class="prose-copy">
+          Every member sees their own scoped Personal Tasks alongside the shared Global Sheet. Toggle items between <strong>Not Completed Yet</strong> and <strong>Completed</strong> to sync live, and use Auto-Rebalance whenever deadlines tighten.
+        </p>
+        <hr class="editorial-rule" />
+        <div class="entry-strip">
+          <button class="btn btn-navy" id="openMgrBtn">Manager Login &amp; Signup</button>
+          <button class="btn btn-mustard" id="openTeamBtn">Login as a Team</button>
         </div>
-
-        <aside class="dock-panel">
-          <span class="chip chip-accent">Quick Gateways</span>
-          <div>
-            <strong>Manager Console</strong>
-            <p class="muted" style="margin:4px 0 10px;font-size:0.9rem;">Create teams, download QR invites, assign tasks, and rebalance load.</p>
-            <button class="btn btn-accent" style="width:100%;" id="openMgrBtn">Manager Login / Signup</button>
-          </div>
-          <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0;" />
-          <div>
-            <strong>Direct Team Join</strong>
-            <p class="muted" style="margin:4px 0 10px;font-size:0.9rem;">Have a Team Name & Code? Join straight into your workspace.</p>
-            <button class="btn btn-violet" style="width:100%;" id="openTeamBtn">Login as a Team</button>
-          </div>
-        </aside>
       </section>
     `;
     $('openMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
@@ -152,30 +143,32 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="kicker">Manager Console</span>
+          <span class="eyebrow">Manager Access</span>
           <h2>Sign In or Create Manager Account</h2>
         </div>
+        <button class="btn btn-outline btn-sm" id="backHome">← Back</button>
       </div>
       <div class="two-col">
-        <div class="surface-box">
+        <div class="gate-box">
           <h3>Manager Login</h3>
           <form id="mgrLoginForm" class="form-grid">
             <div class="field full"><label>Email</label><input name="email" type="email" required /></div>
             <div class="field full"><label>Password</label><input name="password" type="password" required minlength="6" /></div>
-            <div class="field full"><button class="btn btn-accent" type="submit">Login</button></div>
+            <div class="field full"><button class="btn btn-navy" type="submit">Login</button></div>
           </form>
         </div>
-        <div class="surface-box">
+        <div class="gate-box">
           <h3>Create Account</h3>
           <form id="mgrSignupForm" class="form-grid">
             <div class="field full"><label>Full Name</label><input name="name" required placeholder="Aryan Sangwan" /></div>
             <div class="field full"><label>Email</label><input name="email" type="email" required /></div>
             <div class="field full"><label>Password</label><input name="password" type="password" required minlength="6" /></div>
-            <div class="field full"><button class="btn btn-violet" type="submit">Create Manager Account</button></div>
+            <div class="field full"><button class="btn btn-mustard" type="submit">Create Manager Account</button></div>
           </form>
         </div>
       </div>
     `;
+    $('backHome').onclick = () => { state.view = 'landing'; renderChrome(); renderView(); };
     $('mgrLoginForm').onsubmit = async (e) => {
       e.preventDefault();
       try {
@@ -201,20 +194,22 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="kicker">${qp.via === 'qr' ? 'QR Scan Direct Entry' : 'Code Onboarding'}</span>
+          <span class="eyebrow">${qp.via === 'qr' ? 'Direct QR Entry' : 'Code Entry'}</span>
           <h2>Login as a Team</h2>
         </div>
+        <button class="btn btn-outline btn-sm" id="backHome">← Back</button>
       </div>
-      <div class="surface-box" style="max-width:600px;">
+      <div class="gate-box" style="max-width:600px;">
         <form id="joinForm" class="form-grid">
           <div class="field"><label>Team Name</label><input name="team_name" required value="${esc(qp.team)}" placeholder="Prera Core" /></div>
           <div class="field"><label>Team Code</label><input name="team_code" required value="${esc(qp.code)}" placeholder="TP-8K4M2A" /></div>
           <div class="field"><label>Your Name</label><input name="member_name" required placeholder="Aryan" /></div>
           <div class="field"><label>Your Email</label><input name="member_email" type="email" required placeholder="aryan@example.com" /></div>
-          <div class="field full"><button class="btn btn-violet" type="submit">Enter Team Workspace</button></div>
+          <div class="field full"><button class="btn btn-navy" type="submit">Enter Team Workspace</button></div>
         </form>
       </div>
     `;
+    $('backHome').onclick = () => { state.view = 'landing'; renderChrome(); renderView(); };
     $('joinForm').onsubmit = async (e) => {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target));
@@ -235,22 +230,22 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="kicker">Manager Rail</span>
-          <h2>Your Teams</h2>
+          <span class="eyebrow">Manager Workspace</span>
+          <h2>My Teams</h2>
         </div>
       </div>
       <form id="createTeamForm" class="row-actions" style="margin-bottom:22px;">
-        <input name="name" required placeholder="Team Name (e.g. Prera Event Ops)" style="min-width:260px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:12px;" />
-        <button class="btn btn-accent" type="submit">+ Create a Team</button>
+        <input name="name" required placeholder="Team Name (e.g. Prera Event Ops)" style="min-width:260px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:10px;" />
+        <button class="btn btn-mustard" type="submit">+ Create a Team</button>
       </form>
       <div class="cards-grid">
         ${teams.length ? teams.map((t) => `
           <article class="surface-box">
-            <span class="chip chip-accent">Code: ${esc(t.code)}</span>
-            <h3 style="margin:10px 0 12px;">${esc(t.name)}</h3>
-            <button class="btn btn-violet btn-sm" data-open-team="${t.id}">Open Workspace</button>
+            <span class="chip chip-mustard">Code: ${esc(t.code)}</span>
+            <h3 style="margin:10px 0 12px;font-family:'Fraunces',Georgia,serif;">${esc(t.name)}</h3>
+            <button class="btn btn-navy btn-sm" data-open-team="${t.id}">Open Team Dashboard</button>
           </article>
-        `).join('') : `<p class="muted">No teams created yet.</p>`}
+        `).join('') : `<p class="prose-copy">No teams created yet.</p>`}
       </div>
     `;
     $('createTeamForm').onsubmit = async (e) => {
@@ -280,25 +275,25 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          ${isMgr ? `<button class="btn btn-outline btn-sm" id="backTeamsBtn">← Teams</button>` : ''}
+          ${isMgr ? `<button class="btn btn-outline btn-sm" id="backTeamsBtn">← My Teams</button>` : ''}
           <h2>${esc(team.name)}</h2>
           <div class="row-actions" style="margin-top:8px;">
-            <span class="chip chip-accent">Code: ${esc(team.code)}</span>
+            <span class="chip chip-mustard">Code: ${esc(team.code)}</span>
             <span class="chip">${members.length} Members</span>
-            <span class="chip chip-ok">${tasks.filter((t) => t.status === 'Completed').length}/${tasks.length} Done</span>
+            <span class="chip chip-ok">${tasks.filter((t) => t.status === 'Completed').length}/${tasks.length} Completed</span>
           </div>
         </div>
-        ${isMgr ? `<button class="btn btn-accent btn-sm" id="rebalanceBtn">Auto-Rebalance Workload</button>` : ''}
+        ${isMgr ? `<button class="btn btn-mustard btn-sm" id="rebalanceBtn">Auto-Rebalance Workload</button>` : ''}
       </div>
 
       ${isMgr ? `
         <div class="qr-strip">
           <img src="${qrSrc}" alt="Team Join QR Code" />
           <div>
-            <strong>Direct Team Join QR</strong>
-            <p class="muted" style="margin:6px 0 10px;font-size:0.9rem;">Opens <code>/join</code> straight into Login as a Team (no Vercel app shell).</p>
+            <strong>Shareable QR Code</strong>
+            <p class="muted" style="margin:6px 0 10px;font-size:0.9rem;">Opens <code>/join</code> straight into Login as a Team.</p>
             <div class="row-actions">
-              <a class="btn btn-accent btn-sm" href="${qrSrc}" download="TeamPulse-${esc(team.code)}-QR.png" target="_blank">Download QR</a>
+              <a class="btn btn-navy btn-sm" href="${qrSrc}" download="TeamPulse-${esc(team.code)}-QR.png" target="_blank">Download QR</a>
               <button class="btn btn-outline btn-sm" id="copyLinkBtn" type="button">Copy /join Link</button>
             </div>
           </div>
@@ -323,11 +318,11 @@ function renderView() {
                   ${t.details ? `<div class="muted" style="font-size:0.86rem;">${esc(t.details)}</div>` : ''}
                   <div class="row-actions" style="margin-top:6px;">
                     <span class="chip">${esc(t.deadline || 'No deadline')}</span>
-                    <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-accent'}">${esc(t.status)}</span>
-                    ${t.rebalanced_count > 0 ? `<span class="chip">Rebalanced</span>` : ''}
+                    <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-warn'}">${esc(t.status)}</span>
+                    ${t.rebalanced_count > 0 ? `<span class="chip chip-mustard">Rebalanced</span>` : ''}
                   </div>
                 </div>
-                <button class="btn btn-sm ${t.status === 'Completed' ? 'btn-outline' : 'btn-violet'}" data-toggle="${t.id}" data-next="${t.status === 'Completed' ? 'Not Completed Yet' : 'Completed'}">
+                <button class="btn btn-sm ${t.status === 'Completed' ? 'btn-outline' : 'btn-navy'}" data-toggle="${t.id}" data-next="${t.status === 'Completed' ? 'Not Completed Yet' : 'Completed'}">
                   ${t.status === 'Completed' ? 'Not Completed Yet' : 'Mark Completed'}
                 </button>
               </div>
@@ -349,7 +344,7 @@ function renderView() {
             <div class="field"><label>Deadline</label><input name="deadline" placeholder="Today 5:00 PM" /></div>
             <div class="field"><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
             <div class="field full"><label>Details</label><input name="details" placeholder="Optional instructions" /></div>
-            <div class="field full"><button class="btn btn-accent btn-sm" type="submit">+ Assign Task</button></div>
+            <div class="field full"><button class="btn btn-navy btn-sm" type="submit">+ Assign Task</button></div>
           </form>
         ` : ''}
         <div class="sheet-frame">
@@ -360,9 +355,9 @@ function renderView() {
                 <div>
                   <strong>${esc(t.title)}</strong>
                   <div class="muted" style="font-size:0.86rem;">Assignee: <strong>${esc(t.assignee_name || 'Unassigned')}</strong> · Deadline: ${esc(t.deadline || '—')}</div>
-                  ${t.rebalanced_count > 0 ? `<span class="chip chip-accent" style="margin-top:6px;">Rebalanced ${t.rebalanced_count}x</span>` : ''}
+                  ${t.rebalanced_count > 0 ? `<span class="chip chip-mustard" style="margin-top:6px;">Rebalanced ${t.rebalanced_count}x</span>` : ''}
                 </div>
-                <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-accent'}">${esc(t.status)}</span>
+                <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-warn'}">${esc(t.status)}</span>
               </div>
             `).join('') : `<p class="muted" style="padding:12px;">No tasks created yet.</p>`}
           </div>
@@ -379,7 +374,7 @@ function renderView() {
               <div class="surface-box">
                 <strong>${esc(m.member_name)}</strong>
                 <div class="muted" style="font-size:0.84rem;">${esc(m.member_email)} · via ${esc(m.joined_via)}</div>
-                <div class="row-actions" style="margin-top:8px;"><span class="chip chip-accent">${active} Pending</span><span class="chip chip-ok">${done} Done</span></div>
+                <div class="row-actions" style="margin-top:8px;"><span class="chip chip-warn">${active} Pending</span><span class="chip chip-ok">${done} Done</span></div>
                 <div class="meter ${active >= 3 ? 'hot' : ''}"><i style="width:${pct}%"></i></div>
               </div>
             `;

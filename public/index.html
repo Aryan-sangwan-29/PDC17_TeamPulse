@@ -6,36 +6,40 @@
   <title>TeamPulse — Direct QR Join & Workload Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="studio-shell">
-    <aside class="left-rail">
-      <button class="rail-brand" id="brandHomeBtn" type="button">
-        <span class="rail-badge">TP</span>
-        <span>
-          <strong>TeamPulse</strong>
-          <small>Ops Rail</small>
-        </span>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button class="brand" id="brandHomeBtn" type="button">
+        <span class="brand-mark">TP</span>
+        <span>Team<strong>Pulse</strong></span>
       </button>
-
-      <nav class="rail-nav" id="navLinks"></nav>
-
-      <div class="rail-bottom" id="authActions">
+      <nav class="nav-links" id="navLinks"></nav>
+      <div class="auth-actions" id="authActions">
         <button class="btn btn-outline btn-sm" id="themeToggleBtn" type="button">Night Mode</button>
       </div>
-    </aside>
-
-    <div class="workspace-col">
-      <div id="toastBanner" class="toast hidden" role="status"></div>
-      <main id="appRoot" class="canvas-main"></main>
-      <footer class="rail-footer">
-        <span>PDC17_TeamPulse · Direct `/join` QR Onboarding</span>
-        <span>Warm Ivory + Acid Tangerine + Electric Violet</span>
-      </footer>
     </div>
-  </div>
+  </header>
+
+  <main class="container page-main">
+    <div id="toastBanner" class="toast hidden" role="status"></div>
+    <div id="appRoot"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>TeamPulse</strong> — Prera Editorial Ops · Direct <code>/join</code> QR Onboarding
+      </div>
+      <div class="footer-links">
+        <span>Auto Team Codes</span>
+        <span>Personal &amp; Global Sheets</span>
+        <span>Workload Rebalance</span>
+      </div>
+    </div>
+  </footer>
 
   <script src="/app.js"></script>
 </body>
