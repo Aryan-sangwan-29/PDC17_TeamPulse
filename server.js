@@ -305,8 +305,7 @@ app.post('/api/teams/:teamId/rebalance', async (req, res) => {
     }
 
     const tasksQ = await pool.query('SELECT * FROM tasks WHERE team_id = $1 ORDER BY id ASC', [teamId]);
-    const tasks = tasksQ.rows;
-    const pending = tasks.filter((t) => t.status !== 'Completed');
+    const pending = tasksQ.rows.filter((t) => t.status !== 'Completed');
     if (pending.length === 0) {
       return res.json({ moved: 0, message: 'All tasks are already completed.' });
     }
@@ -346,6 +345,11 @@ app.post('/api/teams/:teamId/rebalance', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Direct QR / Join endpoint so scanning opens Team Login directly
+app.get('/join', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get('*', (req, res) => {

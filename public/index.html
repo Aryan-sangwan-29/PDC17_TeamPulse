@@ -3,41 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeamPulse — Team Codes, QR Join & Smart Workload</title>
+  <title>TeamPulse — Direct QR Join & Workload Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow glow-rose" aria-hidden="true"></div>
-  <div class="bg-glow glow-teal" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <button class="brand" id="brandHomeBtn" type="button">
-        <span class="brand-mark">TP</span>
-        <span class="brand-text">Team<strong>Pulse</strong></span>
+  <div class="studio-shell">
+    <aside class="left-rail">
+      <button class="rail-brand" id="brandHomeBtn" type="button">
+        <span class="rail-badge">TP</span>
+        <span>
+          <strong>TeamPulse</strong>
+          <small>Ops Rail</small>
+        </span>
       </button>
-      <nav class="nav-links" id="navLinks"></nav>
-      <div class="auth-actions" id="authActions">
-        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button">Light Mode</button>
+
+      <nav class="rail-nav" id="navLinks"></nav>
+
+      <div class="rail-bottom" id="authActions">
+        <button class="btn btn-outline btn-sm" id="themeToggleBtn" type="button">Night Mode</button>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <main class="container main-shell">
-    <div id="toastBanner" class="toast hidden" role="status"></div>
-    <div id="appRoot"></div>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div><strong>PDC17_TeamPulse</strong> · Auto Team Codes · QR Onboarding · Workload Rebalance</div>
-      <div class="footer-meta">Graphite Plum + Electric Rose + Amber Gold + Mint Teal</div>
+    <div class="workspace-col">
+      <div id="toastBanner" class="toast hidden" role="status"></div>
+      <main id="appRoot" class="canvas-main"></main>
+      <footer class="rail-footer">
+        <span>PDC17_TeamPulse · Direct `/join` QR Onboarding</span>
+        <span>Warm Ivory + Acid Tangerine + Electric Violet</span>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <script src="/app.js"></script>
 </body>
