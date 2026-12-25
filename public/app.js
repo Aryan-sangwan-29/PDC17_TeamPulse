@@ -8,27 +8,23 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light-mode', isLight);
+  localStorage.setItem('tp_theme', isLight ? 'light' : 'dark');
+  const btn = $('themeToggleBtn');
+  if (btn) btn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+}
+
 function initTheme() {
-  const saved = localStorage.getItem("tp_theme") || "dark";
-  document.body.classList.toggle("light-mode", saved === "light");
+  const saved = localStorage.getItem('tp_theme') || 'dark';
+  applyTheme(saved);
 }
 
-function getThemeBtnHtml() {
-  const isLight = document.body.classList.contains("light-mode");
-  return `<button class="btn btn-dark btn-sm" id="themeToggleBtn" type="button">${isLight ? "Dark Mode" : "Light Mode"}</button>`;
+function toggleTheme() {
+  const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+  applyTheme(next);
 }
-
-function bindThemeBtn() {
-  const btn = $("themeToggleBtn");
-  if (!btn) return;
-  btn.onclick = () => {
-    const next = !document.body.classList.contains("light-mode");
-    document.body.classList.toggle("light-mode", next);
-    localStorage.setItem("tp_theme", next ? "light" : "dark");
-    renderChrome();
-  };
-}
-
 
 function showToast(msg, isError = false) {
   const el = $('toastBanner');
@@ -39,14 +35,19 @@ function showToast(msg, isError = false) {
 }
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts
+  });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
 
 function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  return String(s ?? '').replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
 }
 
 function getJoinParams() {
@@ -63,6 +64,8 @@ function getJoinParams() {
 function renderChrome() {
   const nav = $('navLinks');
   const auth = $('authActions');
+  const isLight = document.body.classList.contains('light-mode');
+  const themeBtn = `<button class="btn btn-dark btn-sm" id="themeToggleBtn" type="button">${isLight ? 'Dark Mode' : 'Light Mode'}</button>`;
 
   if (!state.session) {
     nav.innerHTML = `
@@ -70,22 +73,25 @@ function renderChrome() {
       <button class="nav-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Join Team</button>
       <button class="nav-btn ${state.view === 'manager-auth' ? 'active' : ''}" data-go="manager-auth">Manager</button>
     `;
-    auth.innerHTML = `${getThemeBtnHtml()}<button class="btn btn-gold-outline btn-sm" id="topMgrBtn">Manager Login →</button>`;
+    auth.innerHTML = `
+      ${themeBtn}
+      <button class="btn btn-gold-outline btn-sm" id="topMgrBtn" type="button">Manager Login →</button>
+    `;
     $('topMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
   } else if (state.session.kind === 'manager') {
     nav.innerHTML = `<button class="nav-btn active" data-go="manager-home">My Teams</button>`;
     auth.innerHTML = `
-      ${getThemeBtnHtml()}
+      ${themeBtn}
       <span class="chip chip-gold">${esc(state.session.user.name)}</span>
-      <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
+      <button class="btn btn-dark btn-sm" id="logoutBtn" type="button">Logout</button>
     `;
     $('logoutBtn').onclick = logout;
   } else {
     nav.innerHTML = `<button class="nav-btn active" data-go="team-dash">${esc(state.session.member.team_name)}</button>`;
     auth.innerHTML = `
-      ${getThemeBtnHtml()}
+      ${themeBtn}
       <span class="chip chip-ok">${esc(state.session.member.member_name)}</span>
-      <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
+      <button class="btn btn-dark btn-sm" id="logoutBtn" type="button">Logout</button>
     `;
     $('logoutBtn').onclick = logout;
   }
@@ -125,8 +131,8 @@ function renderView() {
           Create teams with auto-generated Team Codes and direct <code>/join</code> QR codes. Give every member a focused Personal Task view synced live with the Global Sheet and Auto-Rebalance engine.
         </p>
         <div class="hero-ctas">
-          <button class="btn btn-gold" id="heroMgrBtn">Manager Login →</button>
-          <button class="btn btn-dark" id="heroTeamBtn">Login as a Team →</button>
+          <button class="btn btn-gold" id="heroMgrBtn" type="button">Manager Login →</button>
+          <button class="btn btn-dark" id="heroTeamBtn" type="button">Login as a Team →</button>
         </div>
       </section>
 
@@ -174,7 +180,7 @@ function renderView() {
             <li>Global task sheet &amp; member capacity view</li>
             <li>One-click Auto-Rebalance engine</li>
           </ul>
-          <button class="btn btn-gold btn-rect" id="cardMgrBtn">Open Manager Console →</button>
+          <button class="btn btn-gold btn-rect" id="cardMgrBtn" type="button">Open Manager Console →</button>
         </div>
         <div class="gate-card">
           <div class="gate-icon">T</div>
@@ -185,7 +191,7 @@ function renderView() {
             <li>Personal view for your assigned tasks</li>
             <li>Live status toggle syncs with the team</li>
           </ul>
-          <button class="btn btn-dark btn-rect" id="cardTeamBtn">Join With Code or QR →</button>
+          <button class="btn btn-dark btn-rect" id="cardTeamBtn" type="button">Join With Code or QR →</button>
         </div>
       </section>
     `;
@@ -201,7 +207,7 @@ function renderView() {
           <span class="kicker">Manager Console</span>
           <h2>Sign In or Create Manager Account</h2>
         </div>
-        <button class="btn btn-dark btn-sm" id="backHome">← Back</button>
+        <button class="btn btn-dark btn-sm" id="backHome" type="button">← Back</button>
       </div>
       <div class="grid-2">
         <div class="surface-box">
@@ -252,7 +258,7 @@ function renderView() {
           <span class="kicker">${qp.via === 'qr' ? 'Direct QR Entry' : 'Team Onboarding'}</span>
           <h2>Login as a Team</h2>
         </div>
-        <button class="btn btn-dark btn-sm" id="backHome">← Back</button>
+        <button class="btn btn-dark btn-sm" id="backHome" type="button">← Back</button>
       </div>
       <div class="surface-box" style="max-width:620px;margin:0 auto;">
         <form id="joinForm" class="form-grid">
@@ -329,7 +335,7 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          ${isMgr ? `<button class="btn btn-dark btn-sm" id="backTeamsBtn">← My Teams</button>` : ''}
+          ${isMgr ? `<button class="btn btn-dark btn-sm" id="backTeamsBtn" type="button">← My Teams</button>` : ''}
           <h2>${esc(team.name)}</h2>
           <div class="row-actions" style="margin-top:8px;">
             <span class="chip chip-gold">Code: ${esc(team.code)}</span>
@@ -337,7 +343,7 @@ function renderView() {
             <span class="chip chip-ok">${tasks.filter((t) => t.status === 'Completed').length}/${tasks.length} Completed</span>
           </div>
         </div>
-        ${isMgr ? `<button class="btn btn-gold btn-sm" id="rebalanceBtn">Auto-Rebalance Workload</button>` : ''}
+        ${isMgr ? `<button class="btn btn-gold btn-sm" id="rebalanceBtn" type="button">Auto-Rebalance Workload</button>` : ''}
       </div>
 
       ${isMgr ? `
@@ -480,6 +486,11 @@ function renderView() {
     };
   }
 }
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#themeToggleBtn');
+  if (btn) toggleTheme();
+});
 
 $('brandHomeBtn').onclick = () => {
   if (!state.session) { state.view = 'landing'; renderChrome(); renderView(); }
