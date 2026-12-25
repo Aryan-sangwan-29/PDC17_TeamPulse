@@ -501,15 +501,10 @@ $('brandHomeBtn').onclick = () => {
 async function boot() {
   initTheme();
   const qp = getJoinParams();
-  if (qp.directJoin) state.view = 'team-join';
-  try {
-    const res = await api('/api/session');
-    if (res.session && !qp.directJoin) {
-      state.session = res.session;
-      if (res.session.kind === 'manager') state.view = 'manager-home';
-      else await loadTeamDash(res.session.member.team_id);
-    }
-  } catch {}
+  // Always start fresh on landing (or /join when QR is scanned)
+  state.session = null;
+  state.dash = null;
+  state.view = qp.directJoin ? 'team-join' : 'landing';
   renderChrome();
   renderView();
 }
