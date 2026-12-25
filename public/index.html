@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeamPulse — Direct QR Join & Workload Studio</title>
+  <title>TeamPulse — Direct QR Join & Workload Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <button class="brand" id="brandHomeBtn" type="button">
-        <span class="brand-mark">TP</span>
-        <span>Team<strong>Pulse</strong></span>
+        <span class="brand-logo">TeamPulse</span>
       </button>
+
       <nav class="nav-links" id="navLinks"></nav>
-      <div class="auth-actions" id="authActions">
-        <button class="btn btn-outline btn-sm" id="themeToggleBtn" type="button">Night Mode</button>
-      </div>
+
+      <div class="auth-actions" id="authActions"></div>
     </div>
   </header>
 
@@ -29,15 +28,33 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="container footer-grid">
       <div>
-        <strong>TeamPulse</strong> — Prera Editorial Ops · Direct <code>/join</code> QR Onboarding
+        <div class="brand-logo footer-brand">TeamPulse</div>
+        <p class="footer-note">Built for fast teams — auto team codes, direct QR onboarding, and live workload rebalancing.</p>
       </div>
-      <div class="footer-links">
-        <span>Auto Team Codes</span>
-        <span>Personal &amp; Global Sheets</span>
-        <span>Workload Rebalance</span>
+      <div>
+        <h4>Platform</h4>
+        <ul class="footer-list">
+          <li>Manager Console</li>
+          <li>Direct <code>/join</code> QR Flow</li>
+          <li>Personal &amp; Global Sheets</li>
+          <li>Auto-Rebalance Engine</li>
+        </ul>
       </div>
+      <div>
+        <h4>Stack</h4>
+        <ul class="footer-list">
+          <li>Node.js &amp; Express</li>
+          <li>Neon PostgreSQL</li>
+          <li>Vercel Serverless</li>
+          <li>TeamPulse v1.0</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 TeamPulse. All rights reserved.</span>
+      <span>Designed in Obsidian &amp; Gold</span>
     </div>
   </footer>
 

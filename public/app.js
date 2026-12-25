@@ -8,25 +8,6 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
-function initTheme() {
-  const saved = localStorage.getItem('tp_theme') || 'light';
-  document.body.classList.toggle('dark-mode', saved === 'dark');
-  syncThemeBtn();
-}
-
-function syncThemeBtn() {
-  const btn = $('themeToggleBtn');
-  if (!btn) return;
-  const isDark = document.body.classList.contains('dark-mode');
-  btn.textContent = isDark ? 'Daylight Mode' : 'Night Mode';
-  btn.onclick = () => {
-    const next = !document.body.classList.contains('dark-mode');
-    document.body.classList.toggle('dark-mode', next);
-    localStorage.setItem('tp_theme', next ? 'dark' : 'light');
-    syncThemeBtn();
-  };
-}
-
 function showToast(msg, isError = false) {
   const el = $('toastBanner');
   el.textContent = msg;
@@ -60,39 +41,34 @@ function getJoinParams() {
 function renderChrome() {
   const nav = $('navLinks');
   const auth = $('authActions');
-  const isDark = document.body.classList.contains('dark-mode');
-  const themeBtn = `<button class="btn btn-outline btn-sm" id="themeToggleBtn" type="button">${isDark ? 'Daylight Mode' : 'Night Mode'}</button>`;
 
   if (!state.session) {
     nav.innerHTML = `
       <button class="nav-btn ${state.view === 'landing' ? 'active' : ''}" data-go="landing">Home</button>
-      <button class="nav-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Login as a Team</button>
+      <button class="nav-btn ${state.view === 'team-join' ? 'active' : ''}" data-go="team-join">Join Team</button>
+      <button class="nav-btn ${state.view === 'manager-auth' ? 'active' : ''}" data-go="manager-auth">Manager</button>
     `;
-    auth.innerHTML = `
-      ${themeBtn}
-      <button class="btn btn-navy btn-sm" id="topMgrBtn">Manager Login</button>
-    `;
+    auth.innerHTML = `<button class="btn btn-gold-outline btn-sm" id="topMgrBtn">Manager Login →</button>`;
     $('topMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
   } else if (state.session.kind === 'manager') {
     nav.innerHTML = `<button class="nav-btn active" data-go="manager-home">My Teams</button>`;
     auth.innerHTML = `
-      <span class="chip chip-mustard">${esc(state.session.user.name)} · Manager</span>
-      ${themeBtn}
-      <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
+      <span class="chip chip-gold">${esc(state.session.user.name)}</span>
+      <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
     `;
     $('logoutBtn').onclick = logout;
   } else {
     nav.innerHTML = `<button class="nav-btn active" data-go="team-dash">${esc(state.session.member.team_name)}</button>`;
     auth.innerHTML = `
-      <span class="chip chip-ok">${esc(state.session.member.member_name)} · Member</span>
-      ${themeBtn}
-      <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
+      <span class="chip chip-ok">${esc(state.session.member.member_name)}</span>
+      <button class="btn btn-dark btn-sm" id="logoutBtn">Logout</button>
     `;
     $('logoutBtn').onclick = logout;
   }
 
-  syncThemeBtn();
-  nav.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.view = b.dataset.go; renderChrome(); renderView(); });
+  nav.querySelectorAll('[data-go]').forEach((b) => {
+    b.onclick = () => { state.view = b.dataset.go; renderChrome(); renderView(); };
+  });
 }
 
 async function logout() {
@@ -118,24 +94,79 @@ function renderView() {
 
   if (!state.session && state.view === 'landing') {
     root.innerHTML = `
-      <section class="editorial-hero">
-        <span class="eyebrow">TeamPulse · Prera Ops Edition</span>
-        <h1>Run teams with <span>auto codes &amp; QR</span>, without losing the thread.</h1>
-        <p class="prose-copy">
-          Managers create a team to generate a unique Team Code and a downloadable QR code pointing straight to <code>/join</code>. Scanning the QR opens <strong>Login as a Team</strong> directly, where members enter their name and email to jump into their workspace.
+      <section class="hero-center">
+        <div class="eyebrow-pill"><span class="dot"></span> All-in-One Team Operations Platform</div>
+        <h1>Your Teams Deserve <span>The Right Pulse</span></h1>
+        <p class="hero-sub">
+          Create teams with auto-generated Team Codes and direct <code>/join</code> QR codes. Give every member a focused Personal Task view synced live with the Global Sheet and Auto-Rebalance engine.
         </p>
-        <p class="prose-copy">
-          Every member sees their own scoped Personal Tasks alongside the shared Global Sheet. Toggle items between <strong>Not Completed Yet</strong> and <strong>Completed</strong> to sync live, and use Auto-Rebalance whenever deadlines tighten.
-        </p>
-        <hr class="editorial-rule" />
-        <div class="entry-strip">
-          <button class="btn btn-navy" id="openMgrBtn">Manager Login &amp; Signup</button>
-          <button class="btn btn-mustard" id="openTeamBtn">Login as a Team</button>
+        <div class="hero-ctas">
+          <button class="btn btn-gold" id="heroMgrBtn">Manager Login →</button>
+          <button class="btn btn-dark" id="heroTeamBtn">Login as a Team →</button>
+        </div>
+      </section>
+
+      <section class="impact-box">
+        <h2>Built for Real Execution</h2>
+        <p>Instant onboarding, clear task ownership, and balanced workloads</p>
+        <div class="stats-row">
+          <div><div class="stat-num">1-Scan</div><div class="stat-label">Direct QR Onboarding</div></div>
+          <div><div class="stat-num">2-View</div><div class="stat-label">Personal &amp; Global Sheet</div></div>
+          <div><div class="stat-num">Auto</div><div class="stat-label">Workload Rebalance</div></div>
+          <div><div class="stat-num">Live</div><div class="stat-label">Activity Timeline</div></div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="feature-card">
+          <span class="num">01</span>
+          <h3>Instant Team Codes &amp; QR</h3>
+          <p>Managers create a team to auto-generate a unique code and a downloadable QR pointing straight to <code>/join</code>.</p>
+        </div>
+        <div class="feature-card">
+          <span class="num">02</span>
+          <h3>Scoped Personal Tasks</h3>
+          <p>Every team member logs in with name and email and sees only the tasks assigned directly to them.</p>
+        </div>
+        <div class="feature-card">
+          <span class="num">03</span>
+          <h3>Synced Global Sheet</h3>
+          <p>Toggling a task from Not Completed Yet to Completed updates the shared team sheet and audit log instantly.</p>
+        </div>
+        <div class="feature-card">
+          <span class="num">04</span>
+          <h3>Smart Auto-Rebalance</h3>
+          <p>When a member is overloaded before deadlines, redistribute pending tasks to lighter teammates in one click.</p>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="gate-card">
+          <div class="gate-icon">M</div>
+          <h3>Create &amp; Manage a Team</h3>
+          <p>Launch a new team workspace, download the invite QR, assign tasks with deadlines, and balance workloads.</p>
+          <ul class="gate-bullets">
+            <li>Auto-generated Team Code &amp; QR PNG</li>
+            <li>Global task sheet &amp; member capacity view</li>
+            <li>One-click Auto-Rebalance engine</li>
+          </ul>
+          <button class="btn btn-gold btn-rect" id="cardMgrBtn">Open Manager Console →</button>
+        </div>
+        <div class="gate-card">
+          <div class="gate-icon">T</div>
+          <h3>Login as a Team</h3>
+          <p>Scan your manager's QR code or enter your Team Name and Code manually to jump straight into your tasks.</p>
+          <ul class="gate-bullets">
+            <li>No password setup needed for members</li>
+            <li>Personal view for your assigned tasks</li>
+            <li>Live status toggle syncs with the team</li>
+          </ul>
+          <button class="btn btn-dark btn-rect" id="cardTeamBtn">Join With Code or QR →</button>
         </div>
       </section>
     `;
-    $('openMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
-    $('openTeamBtn').onclick = () => { state.view = 'team-join'; renderChrome(); renderView(); };
+    $('heroMgrBtn').onclick = $('cardMgrBtn').onclick = () => { state.view = 'manager-auth'; renderChrome(); renderView(); };
+    $('heroTeamBtn').onclick = $('cardTeamBtn').onclick = () => { state.view = 'team-join'; renderChrome(); renderView(); };
     return;
   }
 
@@ -143,27 +174,27 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="eyebrow">Manager Access</span>
+          <span class="kicker">Manager Console</span>
           <h2>Sign In or Create Manager Account</h2>
         </div>
-        <button class="btn btn-outline btn-sm" id="backHome">← Back</button>
+        <button class="btn btn-dark btn-sm" id="backHome">← Back</button>
       </div>
-      <div class="two-col">
-        <div class="gate-box">
+      <div class="grid-2">
+        <div class="surface-box">
           <h3>Manager Login</h3>
           <form id="mgrLoginForm" class="form-grid">
             <div class="field full"><label>Email</label><input name="email" type="email" required /></div>
             <div class="field full"><label>Password</label><input name="password" type="password" required minlength="6" /></div>
-            <div class="field full"><button class="btn btn-navy" type="submit">Login</button></div>
+            <div class="field full"><button class="btn btn-gold btn-rect" type="submit">Login</button></div>
           </form>
         </div>
-        <div class="gate-box">
+        <div class="surface-box">
           <h3>Create Account</h3>
           <form id="mgrSignupForm" class="form-grid">
             <div class="field full"><label>Full Name</label><input name="name" required placeholder="Aryan Sangwan" /></div>
             <div class="field full"><label>Email</label><input name="email" type="email" required /></div>
             <div class="field full"><label>Password</label><input name="password" type="password" required minlength="6" /></div>
-            <div class="field full"><button class="btn btn-mustard" type="submit">Create Manager Account</button></div>
+            <div class="field full"><button class="btn btn-gold-outline btn-rect" type="submit">Create Manager Account</button></div>
           </form>
         </div>
       </div>
@@ -194,18 +225,18 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="eyebrow">${qp.via === 'qr' ? 'Direct QR Entry' : 'Code Entry'}</span>
+          <span class="kicker">${qp.via === 'qr' ? 'Direct QR Entry' : 'Team Onboarding'}</span>
           <h2>Login as a Team</h2>
         </div>
-        <button class="btn btn-outline btn-sm" id="backHome">← Back</button>
+        <button class="btn btn-dark btn-sm" id="backHome">← Back</button>
       </div>
-      <div class="gate-box" style="max-width:600px;">
+      <div class="surface-box" style="max-width:620px;margin:0 auto;">
         <form id="joinForm" class="form-grid">
-          <div class="field"><label>Team Name</label><input name="team_name" required value="${esc(qp.team)}" placeholder="Prera Core" /></div>
+          <div class="field"><label>Team Name</label><input name="team_name" required value="${esc(qp.team)}" placeholder="Event Ops Team" /></div>
           <div class="field"><label>Team Code</label><input name="team_code" required value="${esc(qp.code)}" placeholder="TP-8K4M2A" /></div>
           <div class="field"><label>Your Name</label><input name="member_name" required placeholder="Aryan" /></div>
           <div class="field"><label>Your Email</label><input name="member_email" type="email" required placeholder="aryan@example.com" /></div>
-          <div class="field full"><button class="btn btn-navy" type="submit">Enter Team Workspace</button></div>
+          <div class="field full"><button class="btn btn-gold btn-rect" type="submit">Enter Team Workspace →</button></div>
         </form>
       </div>
     `;
@@ -230,22 +261,22 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          <span class="eyebrow">Manager Workspace</span>
+          <span class="kicker">Manager Console</span>
           <h2>My Teams</h2>
         </div>
       </div>
-      <form id="createTeamForm" class="row-actions" style="margin-bottom:22px;">
-        <input name="name" required placeholder="Team Name (e.g. Prera Event Ops)" style="min-width:260px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:10px;" />
-        <button class="btn btn-mustard" type="submit">+ Create a Team</button>
+      <form id="createTeamForm" class="row-actions" style="margin-bottom:24px;">
+        <input name="name" required placeholder="Team Name (e.g. Ops Crew)" style="min-width:260px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:10px;" />
+        <button class="btn btn-gold btn-rect" type="submit">+ Create a Team</button>
       </form>
       <div class="cards-grid">
         ${teams.length ? teams.map((t) => `
           <article class="surface-box">
-            <span class="chip chip-mustard">Code: ${esc(t.code)}</span>
-            <h3 style="margin:10px 0 12px;font-family:'Fraunces',Georgia,serif;">${esc(t.name)}</h3>
-            <button class="btn btn-navy btn-sm" data-open-team="${t.id}">Open Team Dashboard</button>
+            <span class="chip chip-gold">Code: ${esc(t.code)}</span>
+            <h3 style="margin:12px 0 14px;">${esc(t.name)}</h3>
+            <button class="btn btn-gold-outline btn-sm btn-rect" data-open-team="${t.id}">Open Team Dashboard →</button>
           </article>
-        `).join('') : `<p class="prose-copy">No teams created yet.</p>`}
+        `).join('') : `<p class="muted">No teams created yet.</p>`}
       </div>
     `;
     $('createTeamForm').onsubmit = async (e) => {
@@ -257,9 +288,8 @@ function renderView() {
         renderView();
       } catch (err) { showToast(err.message, true); }
     };
-    root.querySelectorAll('[data-open-team]').forEach((b) => b.onclick = () => {
-      state.tab = 'global';
-      loadTeamDash(Number(b.dataset.openTeam));
+    root.querySelectorAll('[data-open-team]').forEach((b) => {
+      b.onclick = () => { state.tab = 'global'; loadTeamDash(Number(b.dataset.openTeam)); };
     });
     return;
   }
@@ -275,26 +305,26 @@ function renderView() {
     root.innerHTML = `
       <div class="head-row">
         <div>
-          ${isMgr ? `<button class="btn btn-outline btn-sm" id="backTeamsBtn">← My Teams</button>` : ''}
+          ${isMgr ? `<button class="btn btn-dark btn-sm" id="backTeamsBtn">← My Teams</button>` : ''}
           <h2>${esc(team.name)}</h2>
           <div class="row-actions" style="margin-top:8px;">
-            <span class="chip chip-mustard">Code: ${esc(team.code)}</span>
+            <span class="chip chip-gold">Code: ${esc(team.code)}</span>
             <span class="chip">${members.length} Members</span>
             <span class="chip chip-ok">${tasks.filter((t) => t.status === 'Completed').length}/${tasks.length} Completed</span>
           </div>
         </div>
-        ${isMgr ? `<button class="btn btn-mustard btn-sm" id="rebalanceBtn">Auto-Rebalance Workload</button>` : ''}
+        ${isMgr ? `<button class="btn btn-gold btn-sm" id="rebalanceBtn">Auto-Rebalance Workload</button>` : ''}
       </div>
 
       ${isMgr ? `
         <div class="qr-strip">
           <img src="${qrSrc}" alt="Team Join QR Code" />
           <div>
-            <strong>Shareable QR Code</strong>
-            <p class="muted" style="margin:6px 0 10px;font-size:0.9rem;">Opens <code>/join</code> straight into Login as a Team.</p>
+            <strong>Direct Team Join QR</strong>
+            <p class="muted" style="margin:6px 0 12px;font-size:0.9rem;">Opens <code>/join</code> straight into Login as a Team.</p>
             <div class="row-actions">
-              <a class="btn btn-navy btn-sm" href="${qrSrc}" download="TeamPulse-${esc(team.code)}-QR.png" target="_blank">Download QR</a>
-              <button class="btn btn-outline btn-sm" id="copyLinkBtn" type="button">Copy /join Link</button>
+              <a class="btn btn-gold btn-sm" href="${qrSrc}" download="TeamPulse-${esc(team.code)}-QR.png" target="_blank">Download QR</a>
+              <button class="btn btn-dark btn-sm" id="copyLinkBtn" type="button">Copy /join Link</button>
             </div>
           </div>
         </div>
@@ -319,10 +349,10 @@ function renderView() {
                   <div class="row-actions" style="margin-top:6px;">
                     <span class="chip">${esc(t.deadline || 'No deadline')}</span>
                     <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-warn'}">${esc(t.status)}</span>
-                    ${t.rebalanced_count > 0 ? `<span class="chip chip-mustard">Rebalanced</span>` : ''}
+                    ${t.rebalanced_count > 0 ? `<span class="chip chip-gold">Rebalanced</span>` : ''}
                   </div>
                 </div>
-                <button class="btn btn-sm ${t.status === 'Completed' ? 'btn-outline' : 'btn-navy'}" data-toggle="${t.id}" data-next="${t.status === 'Completed' ? 'Not Completed Yet' : 'Completed'}">
+                <button class="btn btn-sm ${t.status === 'Completed' ? 'btn-dark' : 'btn-gold'}" data-toggle="${t.id}" data-next="${t.status === 'Completed' ? 'Not Completed Yet' : 'Completed'}">
                   ${t.status === 'Completed' ? 'Not Completed Yet' : 'Mark Completed'}
                 </button>
               </div>
@@ -333,7 +363,7 @@ function renderView() {
 
       ${state.tab === 'global' ? `
         ${isMgr ? `
-          <form id="addTaskForm" class="surface-box form-grid" style="margin-bottom:16px;">
+          <form id="addTaskForm" class="surface-box form-grid" style="margin-bottom:18px;">
             <div class="field"><label>Task Title</label><input name="title" required placeholder="Bring tea / Stage setup" /></div>
             <div class="field"><label>Assign To</label>
               <select name="assigned_to_member_id">
@@ -344,7 +374,7 @@ function renderView() {
             <div class="field"><label>Deadline</label><input name="deadline" placeholder="Today 5:00 PM" /></div>
             <div class="field"><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
             <div class="field full"><label>Details</label><input name="details" placeholder="Optional instructions" /></div>
-            <div class="field full"><button class="btn btn-navy btn-sm" type="submit">+ Assign Task</button></div>
+            <div class="field full"><button class="btn btn-gold btn-sm btn-rect" type="submit">+ Assign Task</button></div>
           </form>
         ` : ''}
         <div class="sheet-frame">
@@ -355,7 +385,7 @@ function renderView() {
                 <div>
                   <strong>${esc(t.title)}</strong>
                   <div class="muted" style="font-size:0.86rem;">Assignee: <strong>${esc(t.assignee_name || 'Unassigned')}</strong> · Deadline: ${esc(t.deadline || '—')}</div>
-                  ${t.rebalanced_count > 0 ? `<span class="chip chip-mustard" style="margin-top:6px;">Rebalanced ${t.rebalanced_count}x</span>` : ''}
+                  ${t.rebalanced_count > 0 ? `<span class="chip chip-gold" style="margin-top:6px;">Rebalanced ${t.rebalanced_count}x</span>` : ''}
                 </div>
                 <span class="chip ${t.status === 'Completed' ? 'chip-ok' : 'chip-warn'}">${esc(t.status)}</span>
               </div>
@@ -406,13 +436,15 @@ function renderView() {
         loadTeamDash(team.id);
       } catch (err) { showToast(err.message, true); }
     };
-    root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; renderView(); });
-    root.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = async () => {
-      try {
-        await api(`/api/tasks/${b.dataset.toggle}/toggle`, { method: 'POST', body: JSON.stringify({ status: b.dataset.next }) });
-        showToast(`Updated: ${b.dataset.next}`);
-        loadTeamDash(team.id);
-      } catch (err) { showToast(err.message, true); }
+    root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { state.tab = b.dataset.tab; renderView(); }; });
+    root.querySelectorAll('[data-toggle]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api(`/api/tasks/${b.dataset.toggle}/toggle`, { method: 'POST', body: JSON.stringify({ status: b.dataset.next }) });
+          showToast(`Updated: ${b.dataset.next}`);
+          loadTeamDash(team.id);
+        } catch (err) { showToast(err.message, true); }
+      };
     });
     if ($('addTaskForm')) $('addTaskForm').onsubmit = async (e) => {
       e.preventDefault();
@@ -432,7 +464,6 @@ $('brandHomeBtn').onclick = () => {
 };
 
 async function boot() {
-  initTheme();
   const qp = getJoinParams();
   if (qp.directJoin) state.view = 'team-join';
   try {
