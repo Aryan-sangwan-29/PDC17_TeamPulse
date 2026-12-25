@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeamPulse — Team Codes, QR Join & Smart Workload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow glow-rose" aria-hidden="true"></div>
+  <div class="bg-glow glow-teal" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button class="brand" id="brandHomeBtn" type="button">
+        <span class="brand-mark">TP</span>
+        <span class="brand-text">Team<strong>Pulse</strong></span>
+      </button>
+      <nav class="nav-links" id="navLinks"></nav>
+      <div class="auth-actions" id="authActions">
+        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <div id="toastBanner" class="toast hidden" role="status"></div>
+    <div id="appRoot"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>PDC17_TeamPulse</strong> · Auto Team Codes · QR Onboarding · Workload Rebalance</div>
+      <div class="footer-meta">Graphite Plum + Electric Rose + Amber Gold + Mint Teal</div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
